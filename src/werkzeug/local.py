@@ -102,7 +102,7 @@ class Local:
         raise AttributeError(name)
 
     def __setattr__(self, name: str, value: t.Any) -> None:
-        values = self.__storage.get({})
+        values = self.__storage.get({}).copy()
         values[name] = value
         self.__storage.set(values)
 

@@ -1,0 +1,52 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_claude-opus-4.6_5n_xoz5f/repo  (read & edit files here)
+- Docker container: bugbash-e129cd47  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Per-request data leaking across concurrent async tasks after upgrade
+
+I just upgraded werkzeug to the latest version and I'm seeing a really strange issue in my async web application. I store per-request data (like the authenticated user, request ID, etc.) using werkzeug's context-local storage, and it was working great with asyncio. But after the upgrade, all my concurrent requests are seeing each other's data.
+
+Specifically, if I have three requests being handled at the same time, they all end up with the same user/session data — whichever request happened to write last "wins" and overwrites everyone else's data. It's like the per-task isolation just stopped working entirely.
+
+This is causing serious problems in production because users are briefly seeing other users' data. We had to roll back immediately.
+
+To reproduce, I set up a simple test with three concurrent async tasks that each store a unique value. After they all complete, I expect to see three different values, but instead I get the same value repeated three times — always the one from the task that ran last.
+
+I'm running Python 3.10 on Linux. This was working perfectly before the upgrade. I wonder if something changed with how Python's context variables interact with the latest werkzeug? Or maybe there was some internal refactoring related to async support that accidentally broke the isolation?
+
+I also noticed that everything works fine if I only have one request at a time — it's only when there's concurrency that the data bleeds across. So it seems like some kind of shared state issue that only manifests under concurrent access.
+
+This is a critical issue for us since we rely heavily on context-local storage for request isolation in our async stack. Would really appreciate a quick fix or workaround.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-e129cd47 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_claude-opus-4.6_5n_xoz5f/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-e129cd47 bash -c "cd /repo && python3 -m pytest tests/test_local.py::test_basic_local_asyncio -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_claude-opus-4.6_5n_xoz5f/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_claude-opus-4.6_5n_xoz5f/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-e129cd47 bash -c "cd /repo && python3 -m pytest tests/test_local.py::test_basic_local_asyncio -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_claude-opus-4.6_5n_xoz5f/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
