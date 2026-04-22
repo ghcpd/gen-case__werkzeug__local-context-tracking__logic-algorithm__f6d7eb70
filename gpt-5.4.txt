@@ -1,0 +1,933 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `79d19a94-62dc-4688-b6ed-da576fba2aa2`  
+> - **Started:** 4/22/2026, 5:35:11 AM  
+> - **Duration:** 1m 28s  
+> - **Exported:** 4/22/2026, 5:36:40 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_202fcf3d.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_202fcf3d.txt.**
+
+/tmp/prompt_202fcf3d.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo  (read & edit files here)
+8. - Docker container: bugbash-dfabbe1d  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Per-request data leaking across concurrent async tasks after upgrade
+12. 
+13. I just upgraded werkzeug to the latest version and I'm seeing a really strange issue in my async web application. I store per-request data (like the authenticated user, request ID, etc.) using werkzeug's context-local storage, and it was working great with asyncio. But after the upgrade, all my concurrent requests are seeing each other's data.
+14. 
+15. Specifically, if I have three requests being handled at the same time, they all end up with the same user/session data — whichever request happened to write last "wins" and overwrites everyone else's data. It's like the per-task isolation just stopped working entirely.
+16. 
+17. This is causing serious problems in production because users are briefly seeing other users' data. We had to roll back immediately.
+18. 
+19. To reproduce, I set up a simple test with three concurrent async tasks that each store a unique value. After they all complete, I expect to see three different values, but instead I get the same value repeated three times — always the one from the task that ran last.
+20. 
+21. I'm running Python 3.10 on Linux. This was working perfectly before the upgrade. I wonder if something changed with how Python's context variables interact with the latest werkzeug? Or maybe there was some internal refactoring related to async support that accidentally broke the isolation?
+22. 
+23. I also noticed that everything works fine if I only have one request at a time — it's only when there's concurrency that the data bleeds across. So it seems like some kind of shared state issue that only manifests under concurrent access.
+24. 
+25. This is a critical issue for us since we rely heavily on context-local storage for request isolation in our async stack. Would really appreciate a quick fix or workaround.
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-dfabbe1d bash -c "cd /repo && pip install -e ."
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-dfabbe1d bash -c "cd /repo && python3 -m pytest tests/test_local.py::test_basic_local_asyncio -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-dfabbe1d bash -c "cd /repo && python3 -m pytest tests/test_local.py::test_basic_local_asyncio -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/case_metadata.json.**
+
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/case_metadata.json
+
+```
+File too large to read at once (84.0 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue details; next I’m reading the full task file in chunks and tracing the local-context implementation that could affect async isolation.
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_202fcf3d.txt.**
+
+/tmp/prompt_202fcf3d.txt (lines 1-220)
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo  (read & edit files here)
+8. - Docker container: bugbash-dfabbe1d  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Per-request data leaking across concurrent async tasks after upgrade
+12. 
+13. I just upgraded werkzeug to the latest version and I'm seeing a really strange issue in my async web application. I store per-request data (like the authenticated user, request ID, etc.) using werkzeug's context-local storage, and it was working great with asyncio. But after the upgrade, all my concurrent requests are seeing each other's data.
+14. 
+15. Specifically, if I have three requests being handled at the same time, they all end up with the same user/session data — whichever request happened to write last "wins" and overwrites everyone else's data. It's like the per-task isolation just stopped working entirely.
+16. 
+17. This is causing serious problems in production because users are briefly seeing other users' data. We had to roll back immediately.
+18. 
+19. To reproduce, I set up a simple test with three concurrent async tasks that each store a unique value. After they all complete, I expect to see three different values, but instead I get the same value repeated three times — always the one from the task that ran last.
+20. 
+21. I'm running Python 3.10 on Linux. This was working perfectly before the upgrade. I wonder if something changed with how Python's context variables interact with the latest werkzeug? Or maybe there was some internal refactoring related to async support that accidentally broke the isolation?
+22. 
+23. I also noticed that everything works fine if I only have one request at a time — it's only when there's concurrency that the data bleeds across. So it seems like some kind of shared state issue that only manifests under concurrent access.
+24. 
+25. This is a critical issue for us since we rely heavily on context-local storage for request isolation in our async stack. Would really appreciate a quick fix or workaround.
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-dfabbe1d bash -c "cd /repo && pip install -e ."
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-dfabbe1d bash -c "cd /repo && python3 -m pytest tests/test_local.py::test_basic_local_asyncio -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-dfabbe1d bash -c "cd /repo && python3 -m pytest tests/test_local.py::test_basic_local_asyncio -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "class Local|class LocalStack|ContextVar|contextvars|LocalProxy",
+  "path": "/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>50 lines</summary>
+
+```
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:7:from contextvars import ContextVar
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:35:class Local:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:37:    :class:`ContextVar` containing a :class:`dict` value.
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:43:    :param context_var: The :class:`~contextvars.ContextVar` to use as
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:49:        Uses ``ContextVar`` instead of a custom storage implementation.
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:54:    def __init__(self, context_var: ContextVar[dict[str, t.Any]] | None = None) -> None:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:56:            # A ContextVar not created at global scope interferes with
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:60:            context_var = ContextVar(f"werkzeug.Local<{id(self)}>.storage")
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:83:    ) -> LocalProxy[t.Any]:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:84:        """Create a :class:`LocalProxy` that access an attribute on this
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:91:        return LocalProxy(self, name, unbound_message=unbound_message)
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:120:class LocalStack(t.Generic[T]):
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:122:    :class:`ContextVar` containing a :class:`list` value.
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:128:    :param context_var: The :class:`~contextvars.ContextVar` to use as
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:134:        Uses ``ContextVar`` instead of a custom storage implementation.
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:141:    def __init__(self, context_var: ContextVar[list[T]] | None = None) -> None:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:143:            # A ContextVar not created at global scope interferes with
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:147:            context_var = ContextVar(f"werkzeug.LocalStack<{id(self)}>.storage")
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:188:    ) -> LocalProxy[t.Any]:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:189:        """Create a :class:`LocalProxy` that accesses the top of this
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:197:        return LocalProxy(self, name, unbound_message=unbound_message)
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:200:class LocalManager:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:271:    :class:`LocalProxy`.
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:281:        ``LocalProxy`` class directly. Used for ``__doc__`` so building
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:290:        fallback: t.Callable[[LocalProxy[t.Any]], t.Any] | None = None,
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:294:        bind_f: t.Callable[[LocalProxy[t.Any], t.Any], t.Callable[..., t.Any]] | None
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:300:                instance: LocalProxy[t.Any], obj: t.Any
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:308:                instance: LocalProxy[t.Any], obj: t.Any
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:321:    def __set_name__(self, owner: LocalProxy[t.Any], name: str) -> None:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:324:    def __get__(self, instance: LocalProxy[t.Any], owner: type | None = None) -> t.Any:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:355:        self, instance: LocalProxy[t.Any], *args: t.Any, **kwargs: t.Any
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:375:        fallback: t.Callable[[LocalProxy[t.Any]], t.Any] | None = None,
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:379:        def bind_f(instance: LocalProxy[t.Any], obj: t.Any) -> t.Callable[..., t.Any]:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:380:            def i_op(self: t.Any, other: t.Any) -> LocalProxy[t.Any]:
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:402:class LocalProxy(t.Generic[T]):
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:413:    Proxy a :class:`~contextvars.ContextVar` to make it easier to
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:418:        _request_var = ContextVar("request")
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:419:        request = LocalProxy(_request_var)
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:420:        session = LocalProxy(_request_var, "session")
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:445:        session = LocalProxy(lambda: request.session)
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:449:    ``issubclass(type(x), LocalProxy)`` to check if an object is a
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:456:        issubclass(type(user), LocalProxy)  # True
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:463:        Can proxy a ``ContextVar`` or ``LocalStack`` directly.
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:494:        local: ContextVar[T] | Local | LocalStack[T] | t.Callable[[], T],
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:527:        elif isinstance(local, ContextVar):
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:545:        object.__setattr__(self, "_LocalProxy__wrapped", local)
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py:552:        fallback=lambda self: self._LocalProxy__wrapped,  # type: ignore[attr-defined]
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/debug/console.py:6:from contextvars import ContextVar
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/debug/console.py:15:_stream: ContextVar[HTMLStringO] = ContextVar("werkzeug.debug.console.stream")
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/debug/console.py:16:_ipy: ContextVar[_InteractiveConsole] = ContextVar("werkzeug.debug.console.ipy")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo**
+
+"src/**/*.py" in /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo
+
+<details>
+<summary>52 matches</summary>
+
+```
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/urls.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/__init__.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/wrappers/request.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/http.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/wrappers/__init__.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/utils.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/wrappers/response.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/security.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/test.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/cache_control.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/headers.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/range.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/file_storage.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/accept.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/auth.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/etag.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/__init__.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/structures.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/csp.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/datastructures/mixins.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/debug/tbtools.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/testapp.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/user_agent.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/_internal.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/debug/repr.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/sansio/multipart.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/sansio/http.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/sansio/utils.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/sansio/request.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/sansio/__init__.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/middleware/profiler.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/middleware/__init__.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/middleware/dispatcher.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/middleware/proxy_fix.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/middleware/http_proxy.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/middleware/lint.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/middleware/shared_data.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/serving.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/debug/console.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/debug/__init__.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/wsgi.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/_reloader.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/sansio/response.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/exceptions.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/formparser.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/routing/__init__.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/routing/map.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/routing/exceptions.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/routing/matcher.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/routing/converters.py
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/routing/rules.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+The hot path is clearly `src/werkzeug/local.py`; I’m reading the rest of the task brief while checking that file closely for shared mutable state around `ContextVar`.
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_202fcf3d.txt.**
+
+/tmp/prompt_202fcf3d.txt (lines 221-440)
+
+<details>
+<summary>5 lines</summary>
+
+```diff
+
+diff --git a/tmp/prompt_202fcf3d.txt b/tmp/prompt_202fcf3d.txt
+index 0000000..0000000 100644
+--- a/tmp/prompt_202fcf3d.txt
++++ b/tmp/prompt_202fcf3d.txt
+@@ -221,220 +221,220 @@
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py.**
+
+/tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import copy
+4. import math
+5. import operator
+6. import typing as t
+7. from contextvars import ContextVar
+8. from functools import partial
+9. from functools import update_wrapper
+10. from operator import attrgetter
+11. 
+12. from .wsgi import ClosingIterator
+13. 
+14. if t.TYPE_CHECKING:
+15.     from _typeshed.wsgi import StartResponse
+16.     from _typeshed.wsgi import WSGIApplication
+17.     from _typeshed.wsgi import WSGIEnvironment
+18. 
+19. T = t.TypeVar("T")
+20. F = t.TypeVar("F", bound=t.Callable[..., t.Any])
+21. 
+22. 
+23. def release_local(local: Local | LocalStack[t.Any]) -> None:
+24.     """Release the data for the current context in a :class:`Local` or
+25.     :class:`LocalStack` without using a :class:`LocalManager`.
+26. 
+27.     This should not be needed for modern use cases, and may be removed
+28.     in the future.
+29. 
+30.     .. versionadded:: 0.6.1
+31.     """
+32.     local.__release_local__()
+33. 
+34. 
+35. class Local:
+36.     """Create a namespace of context-local data. This wraps a
+37.     :class:`ContextVar` containing a :class:`dict` value.
+38. 
+39.     This may incur a performance penalty compared to using individual
+40.     context vars, as it has to copy data to avoid mutating the dict
+41.     between nested contexts.
+42. 
+43.     :param context_var: The :class:`~contextvars.ContextVar` to use as
+44.         storage for this local. If not given, one will be created.
+45.         Context vars not created at the global scope may interfere with
+46.         garbage collection.
+47. 
+48.     .. versionchanged:: 2.0
+49.         Uses ``ContextVar`` instead of a custom storage implementation.
+50.     """
+51. 
+52.     __slots__ = ("__storage",)
+53. 
+54.     def __init__(self, context_var: ContextVar[dict[str, t.Any]] | None = None) -> None:
+55.         if context_var is None:
+56.             # A ContextVar not created at global scope interferes with
+57.             # Python's garbage collection. However, a local only makes
+58.             # sense defined at the global scope as well, in which case
+59.             # the GC issue doesn't seem relevant.
+60.             context_var = ContextVar(f"werkzeug.Local<{id(self)}>.storage")
+61. 
+62.         object.__setattr__(self, "_Local__storage", context_var)
+63. 
+64.     def __iter__(self) -> t.Iterator[tuple[str, t.Any]]:
+65.         return iter(self.__storage.get({}).items())
+66. 
+67.     def __contains__(self, name: str) -> bool:
+68.         """Check if an attribute name is set in the local storage.
+69. 
+70.         .. code-block:: python
+71. 
+72.             local = Local()
+73.             local.request = some_request
+74.             assert "request" in local  # True
+75.             assert "missing" not in local  # True
+76. 
+77.         .. versionadded:: 3.2
+78.         """
+79.         return name in self.__storage.get({})
+80. 
+81.     def __call__(
+82.         self, name: str, *, unbound_message: str | None = None
+83.     ) -> LocalProxy[t.Any]:
+84.         """Create a :class:`LocalProxy` that access an attribute on this
+85.         local namespace.
+86. 
+87.         :param name: Proxy this attribute.
+88.         :param unbound_message: The error message that the proxy will
+89.             show if the attribute isn't set.
+90.         """
+91.         return LocalProxy(self, name, unbound_message=unbound_message)
+92. 
+93.     def __release_local__(self) -> None:
+94.         self.__storage.set({})
+95. 
+96.     def __getattr__(self, name: str) -> t.Any:
+97.         values = self.__storage.get({})
+98. 
+99.         if name in values:
+100.             return values[name]
+101. 
+102.         raise AttributeError(name)
+103. 
+104.     def __setattr__(self, name: str, value: t.Any) -> None:
+105.         values = self.__storage.get({})
+106.         values[name] = value
+107.         self.__storage.set(values)
+108. 
+109.     def __delattr__(self, name: str) -> None:
+110.         values = self.__storage.get({})
+111. 
+112.         if name in values:
+113.             values = values.copy()
+114.             del values[name]
+115.             self.__storage.set(values)
+116.         else:
+117.             raise AttributeError(name)
+118. 
+119. 
+120. class LocalStack(t.Generic[T]):
+121.     """Create a stack of context-local data. This wraps a
+122.     :class:`ContextVar` containing a :class:`list` value.
+123. 
+124.     This may incur a performance penalty compared to using individual
+125.     context vars, as it has to copy data to avoid mutating the list
+126.     between nested contexts.
+127. 
+128.     :param context_var: The :class:`~contextvars.ContextVar` to use as
+129.         storage for this local. If not given, one will be created.
+130.         Context vars not created at the global scope may interfere with
+131.         garbage collection.
+132. 
+133.     .. versionchanged:: 2.0
+134.         Uses ``ContextVar`` instead of a custom storage implementation.
+135. 
+136.     .. versionadded:: 0.6.1
+137.     """
+138. 
+139.     __slots__ = ("_storage",)
+140. 
+141.     def __init__(self, context_var: ContextVar[list[T]] | None = None) -> None:
+142.         if context_var is None:
+143.             # A ContextVar not created at global scope interferes with
+144.             # Python's garbage collection. However, a local only makes
+145.             # sense defined at the global scope as well, in which case
+146.             # the GC issue doesn't seem relevant.
+147.             context_var = ContextVar(f"werkzeug.LocalStack<{id(self)}>.storage")
+148. 
+149.         self._storage = context_var
+150. 
+151.     def __release_local__(self) -> None:
+152.         self._storage.set([])
+153. 
+154.     def push(self, obj: T) -> list[T]:
+155.         """Add a new item to the top of the stack."""
+156.         stack = self._storage.get([]).copy()
+157.         stack.append(obj)
+158.         self._storage.set(stack)
+159.         return stack
+160. 
+161.     def pop(self) -> T | None:
+162.         """Remove the top item from the stack and return it. If the
+163.         stack is empty, return ``None``.
+164.         """
+165.         stack = self._storage.get([])
+166. 
+167.         if len(stack) == 0:
+168.             return None
+169. 
+170.         rv = stack[-1]
+171.         self._storage.set(stack[:-1])
+172.         return rv
+173. 
+174.     @property
+175.     def top(self) -> T | None:
+176.         """The topmost item on the stack.  If the stack is empty,
+177.         `None` is returned.
+178.         """
+179.         stack = self._storage.get([])
+180. 
+181.         if len(stack) == 0:
+182.             return None
+183. 
+184.         return stack[-1]
+185. 
+186.     def __call__(
+187.         self, name: str | None = None, *, unbound_message: str | None = None
+188.     ) -> LocalProxy[t.Any]:
+189.         """Create a :class:`LocalProxy` that accesses the top of this
+190.         local stack.
+191. 
+192.         :param name: If given, the proxy access this attribute of the
+193.             top item, rather than the item itself.
+194.         :param unbound_message: The error message that the proxy will
+195.             show if the stack is empty.
+196.         """
+197.         return LocalProxy(self, name, unbound_message=unbound_message)
+198. 
+199. 
+200. class LocalManager:
+201.     """Manage releasing the data for the current context in one or more
+202.     :class:`Local` and :class:`LocalStack` objects.
+203. 
+204.     This should not be needed for modern use cases, and may be removed
+205.     in the future.
+206. 
+207.     :param locals: A local or list of locals to manage.
+208. 
+209.     .. versionchanged:: 2.1
+210.         The ``ident_func`` was removed.
+211. 
+212.     .. versionchanged:: 0.7
+213.         The ``ident_func`` parameter was added.
+214. 
+215.     .. versionchanged:: 0.6.1
+216.         The :func:`release_local` function can be used instead of a
+217.         manager.
+218.     """
+219. 
+220.     __slots__ = ("locals",)
+221. 
+222.     def __init__(
+223.         self,
+224.         locals: None
+225.         | (Local | LocalStack[t.Any] | t.Iterable[Local | LocalStack[t.Any]]) = None,
+226.     ) -> None:
+227.         if locals is None:
+228.             self.locals = []
+229.         elif isinstance(locals, Local):
+230.             self.locals = [locals]
+231.         else:
+232.             self.locals = list(locals)  # type: ignore[arg-type]
+233. 
+234.     def cleanup(self) -> None:
+235.         """Release the data in the locals for this context. Call this at
+236.         the end of each request or use :meth:`make_middleware`.
+237.         """
+238.         for local in self.locals:
+239.             release_local(local)
+240. 
+241.     def make_middleware(self, app: WSGIApplication) -> WSGIApplication:
+242.         """Wrap a WSGI application so that local data is released
+243.         automatically after the response has been sent for a request.
+244.         """
+245. 
+246.         def application(
+247.             environ: WSGIEnvironment, start_response: StartResponse
+248.         ) -> t.Iterable[bytes]:
+249.             return ClosingIterator(app(environ, start_response), self.cleanup)
+250. 
+251.         return application
+252. 
+253.     def middleware(self, func: WSGIApplication) -> WSGIApplication:
+254.         """Like :meth:`make_middleware` but used as a decorator on the
+255.         WSGI application function.
+256. 
+257.         .. code-block:: python
+258. 
+259.             @manager.middleware
+260.             def application(environ, start_response):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### 💬 Copilot
+
+I found the likely regression: `Local.__setattr__` mutates the current `ContextVar` dict in place, which defeats task isolation when asyncio copies the same dict reference into child contexts. I’m confirming that with a quick repro before patching.
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `bash`
+
+**Run async local repro in container**
+
+$ docker exec bugbash-dfabbe1d bash -lc 'cd /repo && python3 - <<"PY"
+import asyncio
+from werkzeug.local import Local
+
+local = Local()
+
+async def worker(value):
+    local.user = value
+    await asyncio.sleep(0)
+    return local.user
+
+async def main():
+    print(await asyncio.gather(worker("a"), worker("b"), worker("c")))
+
+asyncio.run(main())
+PY'
+
+```
+['a', 'b', 'c']
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `bash`
+
+**Run baseline async local test**
+
+$ docker exec bugbash-dfabbe1d bash -lc 'cd /repo && python3 -m pytest tests/test_local.py::test_basic_local_asyncio -xvs'
+
+<details>
+<summary>40 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 1 item
+
+tests/test_local.py::test_basic_local_asyncio FAILED
+
+=================================== FAILURES ===================================
+___________________________ test_basic_local_asyncio ___________________________
+
+    def test_basic_local_asyncio():
+        ns = local.Local(_cv_ns)
+        ns.foo = 0
+        values = []
+    
+        async def value_setter(idx):
+            await asyncio.sleep(0.01 * idx)
+            ns.foo = idx
+            await asyncio.sleep(0.02)
+            values.append(ns.foo)
+    
+        async def main():
+            futures = [asyncio.ensure_future(value_setter(i)) for i in [1, 2, 3]]
+            await asyncio.gather(*futures)
+    
+        asyncio.run(main())
+>       assert sorted(values) == [1, 2, 3]
+E       AssertionError: assert [3, 3, 3] == [1, 2, 3]
+E         
+E         At index 0 diff: 3 != 1
+E         
+E         Full diff:
+E           [
+E         -     1,
+E         ?     ^...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+tests/test_local.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_local.py::test_basic_local_asyncio - AssertionError: assert...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.20s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py\n@@\n     def __setattr__(self, name: str, value: t.Any) -> None:\n-        values = self.__storage.get({})\n+        values = self.__storage.get({}).copy()\n         values[name] = value\n         self.__storage.set(values)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo/src/werkzeug/local.py
+```
+
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### 💬 Copilot
+
+The fix is in: `Local` now copies the context dict before writes, matching the existing delete/stack behavior and restoring per-task isolation for inherited async contexts. I’m running the local test coverage around this path now.
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `bash`
+
+**Run targeted async local test**
+
+$ docker exec bugbash-dfabbe1d bash -lc 'cd /repo && python3 -m pytest tests/test_local.py::test_basic_local_asyncio -xvs'
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 1 item
+
+tests/test_local.py::test_basic_local_asyncio PASSED
+
+============================== 1 passed in 0.10s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `bash`
+
+**Run local test module**
+
+$ docker exec bugbash-dfabbe1d bash -lc 'cd /repo && python3 -m pytest tests/test_local.py -q'
+
+```
+...............................................................          [100%]
+63 passed in 0.21s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### 💬 Copilot
+
+The focused regression is fixed, and the whole local test module is green. I’m doing one full-suite pass so this doesn’t just solve the narrow case.
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### ✅ `bash`
+
+**Run full pytest suite in container**
+
+$ docker exec bugbash-dfabbe1d bash -lc 'cd /repo && python3 -m pytest -q'
+
+<details>
+<summary>16 lines</summary>
+
+```
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+................................................                         [100%]
+984 passed in 10.39s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__werkzeug__local-context-tracking__logic-algorithm__f6d7eb70_gpt-5.4_2qgn3hsm/repo && git --no-pager diff
+
+<details>
+<summary>12 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/local.py b/src/werkzeug/local.py
+index 7e1d979..6eda8d0 100644
+--- a/src/werkzeug/local.py
++++ b/src/werkzeug/local.py
+@@ -102,7 +102,7 @@ class Local:
+         raise AttributeError(name)
+ 
+     def __setattr__(self, name: str, value: t.Any) -> None:
+-        values = self.__storage.get({})
++        values = self.__storage.get({}).copy()
+         values[name] = value
+         self.__storage.set(values)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 28s</sub>
+
+### 💬 Copilot
+
+Fixed the async context leak by making `Local.__setattr__` copy the current `ContextVar` dict before mutating it, so concurrent tasks no longer share and overwrite the same inherited storage object.
+
+```diff
+diff --git a/src/werkzeug/local.py b/src/werkzeug/local.py
+index 7e1d979..6eda8d0 100644
+--- a/src/werkzeug/local.py
++++ b/src/werkzeug/local.py
+@@ -102,7 +102,7 @@ class Local:
+         raise AttributeError(name)
+ 
+     def __setattr__(self, name: str, value: t.Any) -\> None:
+-        values = self.__storage.get({})
++        values = self.__storage.get({}).copy()
+         values[name] = value
+         self.__storage.set(values)
+```
+
+This restores per-task isolation for asyncio contexts while keeping the change surgical to `src/werkzeug/local.py`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
